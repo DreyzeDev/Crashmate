@@ -40,8 +40,24 @@
 
 - (UIImage *)image
 {
-    if (_image == nil)
-        _image = [[UIImage imageNamed:self.imageName] imageWithBlur:self.blur];
+    if (_image == nil) {
+        if ([self.imageName isEqualToString:@"gradient"]) {
+            CGSize size = CGSizeMake(400, 800);
+            UIGraphicsBeginImageContextWithOptions(size, YES, 1);
+            CGContextRef ctx = UIGraphicsGetCurrentContext();
+            CGFloat locs[] = {0, 0.55, 1};
+            NSArray *cols = @[(id)[UIColor colorWithRed:0.30 green:0.05 blue:0.55 alpha:1].CGColor,
+                              (id)[UIColor colorWithRed:0.10 green:0.02 blue:0.18 alpha:1].CGColor,
+                              (id)[UIColor blackColor].CGColor];
+            CGGradientRef g = CGGradientCreateWithColors(CGColorSpaceCreateDeviceRGB(), (__bridge CFArrayRef)cols, locs);
+            CGContextDrawLinearGradient(ctx, g, CGPointMake(size.width, 0), CGPointMake(0, size.height), 0);
+            CGGradientRelease(g);
+            _image = UIGraphicsGetImageFromCurrentImageContext();
+            UIGraphicsEndImageContext();
+        } else {
+            _image = [[UIImage imageNamed:self.imageName] imageWithBlur:self.blur];
+        }
+    }
     return _image;
 }
 

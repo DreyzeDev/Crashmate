@@ -34,15 +34,16 @@
         ]];
 
         //1 - Add the logo to our stack
-        self.logoView = [[UIImageView alloc] init];
-        self.logoView.translatesAutoresizingMaskIntoConstraints = NO;
-        self.logoView.image = [image imageWithAlignmentRectInsets:UIEdgeInsetsMake(7, 0, -7, 0)];
-        [stackView addArrangedSubview:self.logoView];
-
-        [NSLayoutConstraint activateConstraints:@[
-            [self.logoView.heightAnchor constraintEqualToConstant:40],
-            [self.logoView.widthAnchor constraintEqualToAnchor:self.logoView.heightAnchor multiplier:image.size.width / image.size.height],
-        ]];
+        UILabel *titleLabel = [[UILabel alloc] init];
+        titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
+        titleLabel.text = @"DrBlace";
+        titleLabel.font = [UIFont systemFontOfSize:38 weight:UIFontWeightHeavy];
+        titleLabel.textColor = [UIColor colorWithRed:0.75 green:0.45 blue:1 alpha:1];
+        titleLabel.layer.shadowColor = [UIColor colorWithRed:0.6 green:0.2 blue:1 alpha:1].CGColor;
+        titleLabel.layer.shadowOffset = CGSizeZero;
+        titleLabel.layer.shadowRadius = 12;
+        titleLabel.layer.shadowOpacity = 0.9;
+        [stackView addArrangedSubview:titleLabel];
 
         //3 - Add our subtitles to our stack
         [subtitles enumerateObjectsUsingBlock:^(NSAttributedString *formatedText, NSUInteger idx, BOOL *stop) {

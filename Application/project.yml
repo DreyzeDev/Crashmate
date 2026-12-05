@@ -1,11 +1,11 @@
 # Generate the Xcode project with: xcodegen generate  (https://github.com/yonaskolb/XcodeGen)
-name: Dopamine
+name: DrBlace
 options:
   bundleIdPrefix: com.opa334
   deploymentTarget:
     iOS: "15.0"
 targets:
-  Dopamine:
+  DrBlace:
     type: application
     platform: iOS
     sources:
@@ -14,9 +14,11 @@ targets:
           - Dopamine.entitlements
     info:
       path: Dopamine/Info.plist
+      properties:
+        CFBundleDisplayName: DrBlace
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.opa334.Dopamine
+        PRODUCT_BUNDLE_IDENTIFIER: com.dreyze.drblace
         CODE_SIGN_ENTITLEMENTS: Dopamine/Dopamine.entitlements
         FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/Frameworks
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

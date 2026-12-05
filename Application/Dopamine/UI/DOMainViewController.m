@@ -7,6 +7,7 @@
 
 #import "DOMainViewController.h"
 #import "DOUIManager.h"
+#import "DOFakeTerminalViewController.h"
 #import "DOUIManager.h"
 #import "DOGlobalAppearance.h"
 #import "DOActionMenuButton.h"
@@ -93,8 +94,33 @@
         [actionView.leadingAnchor constraintEqualToAnchor:stackView.leadingAnchor],
         [actionView.trailingAnchor constraintEqualToAnchor:stackView.trailingAnchor],
     ]];
-    
-    
+
+    // Jailbreak button (fake — only plays a terminal animation)
+    UIButton *jbButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    jbButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [jbButton setTitle:DOLocalizedString(@"Button_Jailbreak_Title") forState:UIControlStateNormal];
+    [jbButton setImage:[UIImage systemImageNamed:@"lock.open" withConfiguration:[DOGlobalAppearance smallIconImageConfiguration]] forState:UIControlStateNormal];
+    jbButton.titleLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightSemibold];
+    jbButton.tintColor = [UIColor whiteColor];
+    jbButton.backgroundColor = [UIColor colorWithRed:0.45 green:0.15 blue:0.8 alpha:0.9];
+    jbButton.layer.cornerRadius = 16;
+    jbButton.layer.shadowColor = [UIColor colorWithRed:0.6 green:0.2 blue:1 alpha:1].CGColor;
+    jbButton.layer.shadowOffset = CGSizeZero;
+    jbButton.layer.shadowRadius = 14;
+    jbButton.layer.shadowOpacity = 0.8;
+    [jbButton addTarget:self action:@selector(startFakeJailbreak) forControlEvents:UIControlEventTouchUpInside];
+    [self.view addSubview:jbButton];
+    [NSLayoutConstraint activateConstraints:@[
+        [jbButton.leadingAnchor constraintEqualToAnchor:stackView.leadingAnchor],
+        [jbButton.trailingAnchor constraintEqualToAnchor:stackView.trailingAnchor],
+        [jbButton.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor constant:-20],
+        [jbButton.heightAnchor constraintEqualToConstant:60],
+    ]];
+}
+
+- (void)startFakeJailbreak
+{
+    [self.navigationController pushViewController:[[DOFakeTerminalViewController alloc] init] animated:YES];
 }
 
 #pragma mark - Action Menu Delegate
