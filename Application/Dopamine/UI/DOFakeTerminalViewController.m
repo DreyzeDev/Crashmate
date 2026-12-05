@@ -26,7 +26,7 @@
 
     UILabel *title = [[UILabel alloc] init];
     title.translatesAutoresizingMaskIntoConstraints = NO;
-    title.text = @"DrBlace — jailbreaking...";
+    title.text = @"DrBlace — root shell";
     title.font = [UIFont monospacedSystemFontOfSize:16 weight:UIFontWeightBold];
     title.textColor = [self purple];
     [self.view addSubview:title];
@@ -75,32 +75,47 @@
     ]];
 
     self.text = [[NSMutableAttributedString alloc] init];
+    NSString *model = [[UIDevice currentDevice] model];
+    NSString *ios = [[UIDevice currentDevice] systemVersion];
     self.lines = @[
-        @"$ drblace --jailbreak",
-        @"[*] DrBlace v1.0 by Dreyze",
-        @"[*] Checking device...",
-        @"[+] Device supported",
-        @"[*] Launching kexploitd",
-        @"[*] Launching oobPCI",
-        @"[*] Gaining r/w primitive...",
-        @"[+] Kernel base: 0xfffffff007004000",
-        @"[*] Patchfinding...",
-        @"[*] Bypassing AMFI",
-        @"[*] Bypassing PAC",
-        @"[*] Bypassing PPL",
-        @"[*] Bypassing KTRR",
-        @"[*] Bypassing APRR",
-        @"[+] Got kernel r/w",
-        @"[*] Escaping sandbox...",
-        @"[*] Escalating privileges: uid=0",
-        @"[*] Patching launchd",
-        @"[*] Mounting /var/jb",
-        @"[*] Extracting bootstrap (2418/2418)",
-        @"[*] Installing package manager",
-        @"[*] Loading tweak injection",
-        @"[*] Rebooting userspace",
-        @"[+] Done!",
+        @"$drblace --jailbreak",
+        [NSString stringWithFormat:@"DrBlace 1.0 (by Dreyze) | %@ | iOS %@", model, ios],
+        @"[i] probing kernel ...",
+        @"[+] kernelcache: /System/Library/Caches/com.apple.kernelcaches/kernelcache",
+        @"[+] kernel base   = 0xfffffff007004000",
+        @"[+] kernel slide  = 0x000000000a3f8000",
+        @"[+] allproc       = 0xfffffff0079a4d38",
+        @"[+] kernproc      = 0xfffffff0079a8e10",
+        @"[i] running exploit chain",
+        @"    stage 1/4: heap grooming ........ 4096 objects",
+        @"    stage 2/4: trigger .............. ok",
+        @"    stage 3/4: physical read/write .. ok",
+        @"    stage 4/4: kernel r/w ........... ok",
+        @"[+] kread64(kbase) = 0x0100000cfeedfacf",
+        @"[i] patching security",
+        @"    AMFI ........ patched",
+        @"    PAC ......... bypassed",
+        @"    PPL ......... bypassed",
+        @"    sandbox ..... escaped",
+        @"$id",
+        @"uid=0(root) gid=0(wheel) groups=0(wheel),1(daemon),2(kmem)",
+        @"$uname -a",
+        [NSString stringWithFormat:@"Darwin %@ 23.5.0 Darwin Kernel Version 23.5.0: RELEASE_ARM64_T8101 iPhone14,5 arm64", [[UIDevice currentDevice] name]],
+        @"$mount -uw /private/preboot",
+        @"$tar -xf bootstrap.tar.zst -C /var/jb",
+        @"    extracting ... 12%",
+        @"    extracting ... 47%",
+        @"    extracting ... 83%",
+        @"    extracting ... 100%",
+        @"[+] 2418 files written to /var/jb",
+        @"$dpkg --configure -a",
+        @"Setting up libroot (1.0.0) ...",
+        @"Setting up ellekit (1.1.3) ...",
+        @"Setting up sileo (2.5.1) ...",
+        @"$ldrestart",
+        @"[i] rebooting userspace ...",
         @"",
+        @"[+] DONE. device is jailbroken.",
         @"*** JAILBROKEN (simulation) ***",
     ];
     self.index = 0;
@@ -114,7 +129,8 @@
         [UIView animateWithDuration:0.4 animations:^{ self.doneButton.alpha = 1; }];
         return;
     }
-    NSTimeInterval delay = 0.15 + (arc4random_uniform(60) / 100.0);
+    NSString *next = self.lines[self.index];
+    NSTimeInterval delay = [next hasPrefix:@"$"] ? 0.9 : 0.08 + (arc4random_uniform(35) / 100.0);
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delay * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [self printLine:self.lines[self.index]];
         self.index++;
@@ -126,8 +142,9 @@
 - (void)printLine:(NSString *)line
 {
     UIColor *color = [UIColor colorWithRed:0.8 green:0.7 blue:0.9 alpha:1];
+    if ([line hasPrefix:@"$"]) line = [@"root@iPhone:~# " stringByAppendingString:[line substringFromIndex:1]];
     if ([line hasPrefix:@"[+]"]) color = [UIColor colorWithRed:0.4 green:1 blue:0.6 alpha:1];
-    else if ([line hasPrefix:@"$"] || [line hasPrefix:@"***"]) color = [self purple];
+    else if ([line hasPrefix:@"root@"] || [line hasPrefix:@"***"]) color = [self purple];
     NSDictionary *attrs = @{NSFontAttributeName: [UIFont monospacedSystemFontOfSize:13 weight:UIFontWeightRegular],
                             NSForegroundColorAttributeName: color};
     [self.text appendAttributedString:[[NSAttributedString alloc] initWithString:[line stringByAppendingString:@"\n"] attributes:attrs]];
