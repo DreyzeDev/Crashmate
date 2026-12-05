@@ -3,6 +3,8 @@ on:
   push:
     branches: [ "claude/**", main ]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: macos-latest
@@ -28,3 +30,10 @@ jobs:
         with:
           name: DrBlace-ipa
           path: Application/DrBlace.ipa
+      - name: Publish IPA as release asset (direct .ipa download)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd Application
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest DrBlace.ipa --title "DrBlace (latest build)" --notes "Unsigned DrBlace.ipa, built from ${GITHUB_SHA::7}" --target "$GITHUB_SHA"
