@@ -1,0 +1,25 @@
+# Generate the Xcode project with: xcodegen generate  (https://github.com/yonaskolb/XcodeGen)
+name: Dopamine
+options:
+  bundleIdPrefix: com.opa334
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  Dopamine:
+    type: application
+    platform: iOS
+    sources:
+      - path: Dopamine
+        excludes:
+          - Dopamine.entitlements
+    info:
+      path: Dopamine/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.opa334.Dopamine
+        CODE_SIGN_ENTITLEMENTS: Dopamine/Dopamine.entitlements
+        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/Frameworks
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: AppIcon_Blue AppIcon_Purple AppIcon_Red
+    dependencies:
+      - sdk: Photos.framework
