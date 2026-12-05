@@ -13,6 +13,8 @@
 #import "DOActionMenuButton.h"
 
 @interface DOMainViewController ()
+@property DOJailbreakButton *jailbreakBtn;
+@property NSArray<NSLayoutConstraint *> *jailbreakButtonConstraints;
 
 @property(nonatomic) BOOL hideStatusBar;
 @property(nonatomic) BOOL hideHomeIndicator;
@@ -95,32 +97,59 @@
         [actionView.trailingAnchor constraintEqualToAnchor:stackView.trailingAnchor],
     ]];
 
-    // Jailbreak button (fake — only plays a terminal animation)
-    UIButton *jbButton = [UIButton buttonWithType:UIButtonTypeSystem];
-    jbButton.translatesAutoresizingMaskIntoConstraints = NO;
-    [jbButton setTitle:DOLocalizedString(@"Button_Jailbreak_Title") forState:UIControlStateNormal];
-    [jbButton setImage:[UIImage systemImageNamed:@"lock.open" withConfiguration:[DOGlobalAppearance smallIconImageConfiguration]] forState:UIControlStateNormal];
-    jbButton.titleLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightSemibold];
-    jbButton.tintColor = [UIColor whiteColor];
-    jbButton.backgroundColor = [UIColor colorWithRed:0.45 green:0.15 blue:0.8 alpha:0.9];
-    jbButton.layer.cornerRadius = 16;
-    jbButton.layer.shadowColor = [UIColor colorWithRed:0.6 green:0.2 blue:1 alpha:1].CGColor;
-    jbButton.layer.shadowOffset = CGSizeZero;
-    jbButton.layer.shadowRadius = 14;
-    jbButton.layer.shadowOpacity = 0.8;
-    [jbButton addTarget:self action:@selector(startFakeJailbreak) forControlEvents:UIControlEventTouchUpInside];
-    [self.view addSubview:jbButton];
+    UIView *buttonPlaceHolder = [[UIView alloc] init];
+    [buttonPlaceHolder setTranslatesAutoresizingMaskIntoConstraints:NO];
+    [stackView addArrangedSubview:buttonPlaceHolder];
     [NSLayoutConstraint activateConstraints:@[
-        [jbButton.leadingAnchor constraintEqualToAnchor:stackView.leadingAnchor],
-        [jbButton.trailingAnchor constraintEqualToAnchor:stackView.trailingAnchor],
-        [jbButton.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor constant:-20],
-        [jbButton.heightAnchor constraintEqualToConstant:60],
+        [buttonPlaceHolder.heightAnchor constraintEqualToConstant:60]
     ]];
+
+    // Jailbreak button: original Dopamine expand animation + lyrics log, driven by fake logs
+    UIImage *jailbreakButtonImage = [UIImage systemImageNamed:@"lock.open" withConfiguration:[DOGlobalAppearance smallIconImageConfiguration]];
+    self.jailbreakBtn = [[DOJailbreakButton alloc] initWithAction:[UIAction actionWithTitle:DOLocalizedString(@"Button_Jailbreak_Title") image:jailbreakButtonImage identifier:@"jailbreak" handler:^(__kindof UIAction * _Nonnull action) {
+        [actionView hide];
+        [self.jailbreakBtn expandButton:self.jailbreakButtonConstraints];
+        [UIView animateWithDuration:0.75 delay:0 usingSpringWithDamping:0.9 initialSpringVelocity:2.0 options:UIViewAnimationOptionCurveEaseInOut animations:^{
+            [headerView setTransform:CGAffineTransformMakeTranslation(0, -25)];
+        } completion:nil];
+        [self startFakeJailbreak];
+    }]];
+    [self.view addSubview:self.jailbreakBtn];
+
+    [NSLayoutConstraint activateConstraints:(self.jailbreakButtonConstraints = @[
+        [self.jailbreakBtn.leadingAnchor constraintEqualToAnchor:stackView.leadingAnchor],
+        [self.jailbreakBtn.trailingAnchor constraintEqualToAnchor:stackView.trailingAnchor],
+        [self.jailbreakBtn.heightAnchor constraintEqualToAnchor:buttonPlaceHolder.heightAnchor],
+        [self.jailbreakBtn.centerYAnchor constraintEqualToAnchor:buttonPlaceHolder.centerYAnchor]
+    ])];
 }
 
+// Stage 1: Dopamine-style log screen (fake). Stage 2: DrBlace terminal.
 - (void)startFakeJailbreak
 {
-    [self.navigationController pushViewController:[[DOFakeTerminalViewController alloc] init] animated:YES];
+    DOUIManager *ui = [DOUIManager sharedInstance];
+    self.hideHomeIndicator = YES;
+    NSArray *steps = @[
+        @"Launching kexploitd", @"Launching oobPCI", @"Gaining r/w", @"Patchfinding",
+        @"Bypassing AMFI", @"Bypassing PAC", @"Bypassing PPL", @"Bypassing KTRR",
+        @"Escaping Sandbox", @"Unsandboxing", @"Elevating Privileges",
+        @"Initializing Environment", @"Extracting Bootstrap", @"Installing Package Managers",
+        @"Rebooting Userspace",
+    ];
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        [NSThread sleepForTimeInterval:1.0];
+        for (NSString *step in steps) {
+            [ui sendLog:step debug:NO];
+            [NSThread sleepForTimeInterval:0.5 + 0.6 * (arc4random_uniform(100) / 100.0)];
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [ui completeJailbreak];
+        });
+        [NSThread sleepForTimeInterval:2.0];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self.navigationController pushViewController:[[DOFakeTerminalViewController alloc] init] animated:YES];
+        });
+    });
 }
 
 #pragma mark - Action Menu Delegate

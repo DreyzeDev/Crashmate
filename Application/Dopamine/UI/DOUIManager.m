@@ -21,8 +21,38 @@
 {
     if (self = [super init]) {
         _preferenceManager = [DOPreferenceManager sharedManager];
+        _logRecord = [NSMutableArray new];
+        _logLock = [NSLock new];
     }
     return self;
+}
+
+- (BOOL)isDebug { return NO; }
+
+- (void)sendLog:(NSString*)log debug:(BOOL)debug update:(BOOL)update
+{
+    if (!self.logView || !log) return;
+    [_logLock lock];
+    [self.logRecord addObject:log];
+    if (debug && self.logView.class != DODebugLogView.class) { [_logLock unlock]; return; }
+    if (update) {
+        if ([self.logView respondsToSelector:@selector(updateLog:)]) [self.logView updateLog:log];
+    } else {
+        [self.logView showLog:log];
+    }
+    [_logLock unlock];
+}
+
+- (void)sendLog:(NSString*)log debug:(BOOL)debug { [self sendLog:log debug:debug update:NO]; }
+
+- (void)completeJailbreak { [self.logView didComplete]; }
+
+- (void)shareLogRecordFromView:(UIView *)sourceView
+{
+    if (self.logRecord.count == 0) return;
+    UIActivityViewController *vc = [[UIActivityViewController alloc] initWithActivityItems:@[[self.logRecord componentsJoinedByString:@"\n"]] applicationActivities:nil];
+    vc.popoverPresentationController.sourceView = sourceView;
+    [[UIApplication sharedApplication].keyWindow.rootViewController presentViewController:vc animated:YES completion:nil];
 }
 
 - (NSString *)appVersion

@@ -4,6 +4,7 @@
 //
 
 #import "DOFakeTerminalViewController.h"
+#import "DOSceneDelegate.h"
 
 @interface DOFakeTerminalViewController ()
 @property (nonatomic) UITextView *terminal;
@@ -136,7 +137,7 @@
 
 - (void)close
 {
-    [self.navigationController popViewControllerAnimated:YES];
+    [DOSceneDelegate relaunch];
 }
 
 - (UIStatusBarStyle)preferredStatusBarStyle { return UIStatusBarStyleLightContent; }
