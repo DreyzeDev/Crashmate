@@ -8,6 +8,7 @@
 #import "DOMainViewController.h"
 #import "DOUIManager.h"
 #import "DOFakeTerminalViewController.h"
+#import "DOTendiesViewController.h"
 #import "DOUIManager.h"
 #import "DOGlobalAppearance.h"
 #import "DOActionMenuButton.h"
@@ -85,6 +86,9 @@
         [UIAction actionWithTitle:DOLocalizedString(@"Menu_Settings_Title") image:[UIImage systemImageNamed:@"gearshape" withConfiguration:[DOGlobalAppearance smallIconImageConfiguration]] identifier:@"settings" handler:^(__kindof UIAction * _Nonnull action) {
             [self.navigationController pushViewController:[[DOSettingsController alloc] init] animated:YES];
         }],
+        [UIAction actionWithTitle:@"Wallpapers (.tendies)" image:[UIImage systemImageNamed:@"photo.on.rectangle.angled" withConfiguration:[DOGlobalAppearance smallIconImageConfiguration]] identifier:@"tendies" handler:^(__kindof UIAction * _Nonnull action) {
+            [self.navigationController pushViewController:[[DOTendiesViewController alloc] init] animated:YES];
+        }],
         [UIAction actionWithTitle:DOLocalizedString(@"Menu_Credits_Title") image:[UIImage systemImageNamed:@"info.circle" withConfiguration:[DOGlobalAppearance smallIconImageConfiguration]] identifier:@"credits" handler:^(__kindof UIAction * _Nonnull action) {
             [self.navigationController pushViewController:[[DOCreditsViewController alloc] init] animated:YES];
         }]
@@ -156,7 +160,7 @@
 
 - (BOOL)actionMenuShowsChevronForAction:(UIAction *)action
 {
-    if ([action.identifier isEqualToString:@"settings"] || [action.identifier isEqualToString:@"credits"]) return YES;
+    if ([action.identifier isEqualToString:@"settings"] || [action.identifier isEqualToString:@"credits"] || [action.identifier isEqualToString:@"tendies"]) return YES;
     return NO;
 }
 
